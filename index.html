@@ -128,6 +128,7 @@
     <!-- ================= VISTA: TRABAJO (ingeniero, con clave) ================= -->
     <div id="vista-trabajo" class="hidden space-y-6">
 
+
     <!-- Botones de Gestión Rápida -->
     <section class="flex flex-wrap gap-3">
         <button onclick="abrirModalCentro()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl font-medium transition flex items-center gap-2 shadow-sm">
@@ -460,3 +461,1346 @@
           <h4 class="font-medium text-sm mb-3 text-[var(--text-muted)]">Clientes / lugares</h4>
           <div id="pv-clientes" class="space-y-2"></div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3">
+            <input type="text" id="pv-nombre" placeholder="Nombre de la clínica o lugar" class="inp">
+            <input type="text" id="pv-ubicacion" placeholder="Ciudad / ubicación" class="inp">
+            <input type="text" id="pv-contacto" placeholder="Contacto" class="inp">
+          </div>
+          <button onclick="guardarClientePrivado()" class="mt-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-lg">+ Guardar cliente</button>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-3">
+            <h4 class="font-medium text-sm text-[var(--text-muted)]">Informes recientes</h4>
+            <button onclick="cargarInformesPrivados()" class="text-xs border border-[var(--border)] text-[var(--text-muted)] px-3 py-1.5 rounded-md"><i class="fa-solid fa-rotate"></i> Actualizar</button>
+          </div>
+          <div id="pv-informes" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CLAVE PRIVADA -->
+  <div id="modal-pin" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4">
+    <div class="rounded-lg max-w-sm w-full shadow-xl bg-[var(--surface)] border border-[var(--border)] p-5">
+      <h3 class="font-semibold text-sm mb-1"><i class="fa-solid fa-lock text-[var(--teal)]"></i> Acceso del ingeniero</h3>
+      <p class="text-xs text-[var(--text-muted)] mb-4">Ingresá la clave de acceso.</p>
+      <input type="password" id="pin-input" class="inp" autocomplete="off" onkeydown="if(event.key==='Enter') enviarPin()">
+      <p id="pin-error" class="text-xs text-[var(--danger)] mt-2 min-h-[1rem]"></p>
+      <div class="flex justify-end gap-2 mt-3">
+        <button onclick="cerrarPin()" class="px-3.5 py-1.5 text-sm rounded-md border border-[var(--border)] text-[var(--text-muted)]">Cancelar</button>
+        <button id="btn-pin" onclick="enviarPin()" class="px-3.5 py-1.5 text-sm rounded-md bg-[var(--teal)] text-white">Ingresar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ÓSMOSIS INVERSA -->
+  <div id="modal-osmosis" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl bg-[var(--surface)] border border-[var(--border)]">
+      <div class="p-4 flex justify-between items-center sticky top-0 z-10 bg-[var(--info)] text-white">
+        <div>
+          <h3 class="font-semibold text-base"><i class="fa-solid fa-droplet"></i> Planta de ósmosis inversa</h3>
+          <p id="ro-subtitulo" class="text-xs opacity-90"></p>
+        </div>
+        <button onclick="cerrarModalOsmosis()" aria-label="Cerrar" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/20 transition"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div><label class="lbl">Centro / cliente *</label><select id="ro-centro" class="inp"></select></div>
+          <div><label class="lbl">Tipo de intervención</label>
+            <select id="ro-tipo" class="inp">
+              <option>Preventivo mensual</option><option>Preventivo trimestral</option><option>Preventivo semestral / anual</option>
+              <option>Correctivo</option><option>Desinfección</option><option>Cambio de membranas</option><option>Otro</option>
+            </select></div>
+          <div class="md:col-span-2"><label class="lbl">Equipo / planta (marca, modelo)</label><input type="text" id="ro-equipo" class="inp" placeholder="Ej. Planta RO doble paso"></div>
+        </div>
+
+        <div>
+          <h4 class="font-medium text-sm mb-3 text-[var(--text-muted)]">Checklist de la planta</h4>
+          <div id="ro-checklist" class="space-y-3"></div>
+        </div>
+
+        <div>
+          <h4 class="font-medium text-sm mb-3 text-[var(--text-muted)]">Parámetros medidos</h4>
+          <div id="ro-params" class="grid grid-cols-2 gap-3"></div>
+          <p id="ro-calculos" class="text-xs mono text-[var(--teal)] mt-2 min-h-[1rem]"></p>
+        </div>
+
+        <div>
+          <h4 class="font-medium text-sm mb-3 text-[var(--text-muted)]">Consumibles y repuestos</h4>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="lbl">Cartuchos cambiados (cant.)</label><input type="number" min="0" id="ro-cartuchos" class="inp"></div>
+            <div><label class="lbl">Sal repuesta (kg)</label><input type="number" min="0" step="any" id="ro-sal" class="inp"></div>
+            <div><label class="lbl">Membranas cambiadas (cant.)</label><input type="number" min="0" id="ro-membranas" class="inp"></div>
+            <div><label class="lbl">Lámpara UV cambiada</label><select id="ro-uv" class="inp"><option>No</option><option>Sí</option></select></div>
+            <div class="col-span-2"><label class="lbl">Otros repuestos</label><input type="text" id="ro-otros" class="inp" placeholder="Ej. Manómetro, válvula"></div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-medium text-sm mb-3 text-[var(--text-muted)]">Desinfección</h4>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="lbl">Tipo</label>
+              <select id="ro-desinf" class="inp"><option>No realizada</option><option>Química (cloro)</option><option>Ácido peracético</option><option>Térmica (agua caliente)</option><option>Otra</option></select></div>
+            <div><label class="lbl">Residual negativo tras enjuague</label>
+              <select id="ro-residual" class="inp"><option>No aplica</option><option>Sí</option><option>No</option></select></div>
+            <div class="col-span-2"><label class="lbl">Producto / concentración</label><input type="text" id="ro-producto" class="inp"></div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-medium text-sm mb-3 text-[var(--text-muted)]">Calidad del agua (laboratorio)</h4>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="lbl">Cultivo (UFC/mL)</label><input type="number" min="0" step="any" id="ro-ufc" class="inp"></div>
+            <div><label class="lbl">Endotoxinas (EU/mL)</label><input type="number" min="0" step="any" id="ro-endotoxinas" class="inp"></div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-medium text-sm mb-3 text-[var(--text-muted)]">Cierre</h4>
+          <div class="space-y-3">
+            <div><label class="lbl">Observaciones</label><textarea id="ro-obs" rows="2" class="inp"></textarea></div>
+            <div><label class="lbl">Recomendaciones</label><textarea id="ro-recom" rows="2" class="inp"></textarea></div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div><label class="lbl">Estado final</label>
+                <select id="ro-estado" class="inp"><option>Operativa</option><option>Operativa con observaciones</option><option>Fuera de servicio</option></select></div>
+              <div><label class="lbl">Próximo mantenimiento</label><input type="date" id="ro-proxima" class="inp"></div>
+              <div><label class="lbl">Recibido por</label><input type="text" id="ro-recibido" class="inp" placeholder="Nombre y apellido"></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="lbl"><i class="fa-solid fa-camera"></i> Fotos (opcional, máx. 6)</label>
+          <input type="file" id="ro-fotos" accept="image/*" multiple class="block w-full text-xs text-[var(--text-muted)] file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-[var(--info)] file:text-white file:cursor-pointer">
+          <div id="ro-prev" class="grid grid-cols-3 gap-2 mt-2"></div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2 border-t border-[var(--border)]">
+          <button onclick="cerrarModalOsmosis()" class="px-4 py-2 text-sm font-medium rounded-md border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] transition">Cancelar</button>
+          <button id="btn-guardar-ro" onclick="guardarOsmosis()" class="px-5 py-2 bg-[var(--info)] hover:opacity-90 text-white text-sm font-medium rounded-md transition flex items-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar y generar informe
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INFORME DE SERVICIO (área privada) -->
+  <div id="modal-servicio" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl bg-[var(--surface)] border border-[var(--border)]">
+      <div class="p-4 flex justify-between items-center sticky top-0 z-10 bg-[var(--warning)] text-white">
+        <div>
+          <h3 class="font-semibold text-base"><i class="fa-solid fa-screwdriver-wrench"></i> Informe de servicio técnico</h3>
+          <p class="text-xs opacity-90">Área privada</p>
+        </div>
+        <button onclick="cerrarModalServicio()" aria-label="Cerrar" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/20 transition"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div><label class="lbl">Cliente *</label><select id="sv-cliente" class="inp"></select></div>
+          <div><label class="lbl">Tipo de servicio</label>
+            <select id="sv-tipo" class="inp"><option>Mantenimiento preventivo</option><option>Reparación</option><option>Instalación</option><option>Otro</option></select></div>
+          <div class="md:col-span-2"><label class="lbl">Equipo *</label><input type="text" id="sv-equipo" class="inp" placeholder="Ej. Fresenius 4008S, serie 12345"></div>
+        </div>
+        <div><label class="lbl">Motivo / falla reportada *</label><textarea id="sv-motivo" rows="2" class="inp"></textarea></div>
+        <div><label class="lbl">Diagnóstico</label><textarea id="sv-diagnostico" rows="2" class="inp"></textarea></div>
+        <div><label class="lbl">Trabajo realizado *</label><textarea id="sv-trabajo" rows="3" class="inp"></textarea></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div><label class="lbl">Repuestos utilizados</label><input type="text" id="sv-repuestos" class="inp"></div>
+          <div><label class="lbl">Horas de trabajo</label><input type="number" min="0" step="0.5" id="sv-horas" class="inp"></div>
+          <div><label class="lbl">Estado final del equipo</label>
+            <select id="sv-estado" class="inp"><option value="Operativo">🟢 Operativo</option><option value="En observación">🟡 En observación</option><option value="Fuera de servicio">🔴 Fuera de servicio</option></select></div>
+          <div><label class="lbl">Recibido por</label><input type="text" id="sv-recibido" class="inp" placeholder="Nombre y apellido"></div>
+        </div>
+        <div>
+          <label class="lbl"><i class="fa-solid fa-camera"></i> Fotos (opcional, máx. 6)</label>
+          <input type="file" id="sv-fotos" accept="image/*" multiple class="block w-full text-xs text-[var(--text-muted)] file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-[var(--warning)] file:text-white file:cursor-pointer">
+          <div id="sv-prev" class="grid grid-cols-3 gap-2 mt-2"></div>
+        </div>
+        <div class="flex justify-end gap-3 pt-2 border-t border-[var(--border)]">
+          <button onclick="cerrarModalServicio()" class="px-4 py-2 text-sm font-medium rounded-md border border-[var(--border)] text-[var(--text-muted)]">Cancelar</button>
+          <button id="btn-guardar-sv" onclick="guardarServicio()" class="px-5 py-2 bg-[var(--warning)] hover:opacity-90 text-white text-sm font-medium rounded-md flex items-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar y generar informe
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DETALLE DE CENTRO (jefatura) -->
+  <div id="modal-detalle" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl bg-[var(--surface)] border border-[var(--border)]">
+      <div class="p-4 flex justify-between items-center sticky top-0 z-10 bg-[var(--teal)] text-white">
+        <h3 id="det-titulo" class="font-semibold text-base">Centro</h3>
+        <button onclick="cerrarDetalle()" aria-label="Cerrar" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/20 transition"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="det-cuerpo" class="p-6 space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: confirmación propia -->
+  <div id="modal-confirm" class="fixed inset-0 bg-black/50 hidden z-[60] flex items-center justify-center p-4">
+    <div class="rounded-lg max-w-sm w-full shadow-xl bg-[var(--surface)] border border-[var(--border)] p-5">
+      <h3 id="confirm-titulo" class="font-semibold text-sm mb-2"></h3>
+      <p id="confirm-mensaje" class="text-sm text-[var(--text-muted)] mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirm-cancel" class="px-3.5 py-1.5 text-sm rounded-md border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] transition">No</button>
+        <button id="confirm-ok" class="px-3.5 py-1.5 text-sm rounded-md bg-[var(--teal)] text-white hover:opacity-90 transition">Sí</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HISTORIAL -->
+  <div id="modal-historial" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="rounded-lg max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-xl bg-[var(--surface)] border border-[var(--border)]">
+      <div class="p-4 flex justify-between items-center sticky top-0 bg-[var(--surface)] border-b border-[var(--border)]">
+        <h3 id="hist-titulo" class="font-semibold text-base">Historial</h3>
+        <button onclick="cerrarHistorial()" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[var(--surface-2)]">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="hist-lista" class="p-4"></div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[70] space-y-2 w-72"></div>
+
+  <script>
+    const CONFIG_MARCA = { nombre: "ElectroMed S.A.", iniciales: "EM" };
+
+    let equipoActual = {};
+    let currentTheme = 'dark';
+    let fotosSeleccionadas = []; // [{ nombre, base64 }]
+    let equiposCache = [];
+    let fotosAntes = [];
+    let fotosDespues = [];
+    let tokenPrivado = null;
+    let roPrivado = false;
+    let clientesPrivados = [];
+    let fotosRo = [];
+    let fotosSv = [];
+
+    const CHECKLIST_ITEMS = [
+      "Inspección visual y limpieza",
+      "Verificación hidráulica y eléctrica",
+      "Test de alarmas y sensores (aire / fuga de sangre)",
+      "Conductividad y temperatura"
+    ];
+    const ESTADO_COLOR = { 'Conforme': 'success', 'No conforme': 'warning', 'Requiere intervención': 'danger' };
+
+    document.addEventListener("DOMContentLoaded", function () {
+      document.getElementById('marca-nombre').innerText = CONFIG_MARCA.nombre;
+      document.getElementById('marca-monograma').innerText = CONFIG_MARCA.iniciales;
+      setTheme(currentTheme);
+      document.getElementById('theme-toggle').addEventListener('click', function () {
+        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        setTheme(currentTheme);
+      });
+      document.getElementById('fotos-mantenimiento').addEventListener('change', onFotosElegidas);
+      document.getElementById('rp-fotos-antes').addEventListener('change', async function (ev) {
+        fotosAntes = await procesarFotosInput(ev.target, 'rp-prev-antes', 4);
+      });
+      document.getElementById('rp-fotos-despues').addEventListener('change', async function (ev) {
+        fotosDespues = await procesarFotosInput(ev.target, 'rp-prev-despues', 4);
+      });
+      document.getElementById('ro-fotos').addEventListener('change', async function (ev) {
+        fotosRo = await procesarFotosInput(ev.target, 'ro-prev', 6);
+      });
+      document.getElementById('sv-fotos').addEventListener('change', async function (ev) {
+        fotosSv = await procesarFotosInput(ev.target, 'sv-prev', 6);
+      });
+      mostrarVista('resumen');
+    });
+
+    function setTheme(mode) {
+      document.documentElement.classList.toggle('dark', mode === 'dark');
+      document.getElementById('theme-icon').className = mode === 'dark' ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+    }
+
+    function showToast(mensaje, tipo) {
+      tipo = tipo || 'info';
+      if (/Sesión privada vencida|Acceso no autorizado/i.test(String(mensaje))) { setTimeout(sesionVencida, 0); }
+      const colores = { info: 'var(--info)', success: 'var(--success)', error: 'var(--danger)', warning: 'var(--warning)' };
+      const iconos = { info: 'fa-circle-info', success: 'fa-circle-check', error: 'fa-circle-exclamation', warning: 'fa-triangle-exclamation' };
+      const el = document.createElement('div');
+      el.className = 'toast-enter flex items-center gap-2 px-4 py-3 rounded-md shadow-lg text-sm font-medium border bg-[var(--surface)] text-[var(--text)]';
+      el.style.borderColor = colores[tipo];
+      el.innerHTML = '<i class="fa-solid ' + iconos[tipo] + '" style="color:' + colores[tipo] + '"></i><span>' + mensaje + '</span>';
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(function () {
+        el.classList.add('toast-exit');
+        setTimeout(function () { el.remove(); }, 250);
+      }, 3500);
+    }
+
+    function showConfirm(titulo, mensaje) {
+      return new Promise(function (resolve) {
+        document.getElementById('confirm-titulo').innerText = titulo;
+        document.getElementById('confirm-mensaje').innerText = mensaje;
+        const modal = document.getElementById('modal-confirm');
+        modal.classList.remove('hidden');
+        const btnOk = document.getElementById('confirm-ok');
+        const btnCancel = document.getElementById('confirm-cancel');
+        function limpiar(valor) {
+          modal.classList.add('hidden');
+          btnOk.removeEventListener('click', onOk);
+          btnCancel.removeEventListener('click', onCancel);
+          resolve(valor);
+        }
+        function onOk() { limpiar(true); }
+        function onCancel() { limpiar(false); }
+        btnOk.addEventListener('click', onOk);
+        btnCancel.addEventListener('click', onCancel);
+      });
+    }
+
+    function setSkeleton(on) {
+      ['cnt-vencidos', 'cnt-semana', 'cnt-proximos', 'cnt-realizados'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (on) { el.classList.add('skeleton-num'); el.innerText = ''; }
+        else { el.classList.remove('skeleton-num'); }
+      });
+    }
+
+    function cargarDashboard() {
+      setSkeleton(true);
+      google.script.run
+        .withSuccessHandler(function (data) {
+          setSkeleton(false);
+          if (data && data.contadores) {
+            document.getElementById('cnt-vencidos').innerText = data.contadores.vencidos;
+            document.getElementById('cnt-semana').innerText = data.contadores.estaSemana;
+            document.getElementById('cnt-proximos').innerText = data.contadores.proximos30;
+            document.getElementById('cnt-realizados').innerText = data.contadores.realizadosMes;
+          }
+        })
+        .withFailureHandler(function (err) {
+          setSkeleton(false);
+          showToast('No se pudieron cargar los datos: ' + err.message, 'error');
+        })
+        .obtenerDatosDashboard(tokenPrivado);
+    }
+
+    function cargarPendientes() {
+      google.script.run
+        .withSuccessHandler(function (pendientes) {
+          var cont = document.getElementById('lista-hoy');
+          if (!pendientes.length) {
+            cont.innerHTML = '<p class="text-sm text-[var(--text-muted)]">No hay mantenimientos pendientes.</p>';
+            return;
+          }
+          cont.innerHTML = pendientes.map(function (p) {
+            return '<div class="p-4 rounded-md border border-[var(--border)] bg-[var(--surface-2)] flex flex-col md:flex-row justify-between items-start md:items-center gap-4">' +
+              '<div class="flex items-start gap-3">' +
+              '<div class="w-10 h-10 rounded-md flex items-center justify-center bg-[var(--teal-soft)] text-[var(--teal)]"><i class="fa-solid fa-stethoscope"></i></div>' +
+              '<div><h4 class="font-medium text-sm">' + p.equipo + ' <span class="text-xs font-normal border border-[var(--border)] text-[var(--text-muted)] px-2 py-0.5 rounded ml-1">' + p.centro + '</span></h4>' +
+              '<p class="text-xs text-[var(--text-muted)] mt-0.5 mono">' + p.tipo + ' · ' + new Date(p.proximaFecha).toLocaleDateString('es-PY') + '</p></div></div>' +
+              '<div class="flex items-center gap-2 w-full md:w-auto">' +
+              '<button onclick="abrirHistorial(\'' + p.idEquipo + '\', \'' + p.equipo + '\')" class="text-xs border border-[var(--border)] text-[var(--text-muted)] px-3 py-2 rounded-md"><i class="fa-solid fa-clock-rotate-left"></i> Historial</button>' +
+              '<button onclick="abrirChecklistModal(\'' + p.idEquipo + '\', \'' + p.equipo + '\', \'' + p.centro + '\', \'' + p.tipo + '\')" class="bg-[var(--teal)] hover:opacity-90 text-white text-sm px-4 py-2 rounded-md font-medium"><i class="fa-solid fa-wrench"></i> Realizar</button>' +
+              '</div></div>';
+          }).join('');
+        })
+        .withFailureHandler(function (err) {
+          showToast('No se pudieron cargar los pendientes: ' + err.message, 'error');
+        })
+        .obtenerPendientes(tokenPrivado);
+    }
+
+    function pintarBoton(btn, activo) {
+      const color = ESTADO_COLOR[btn.dataset.value];
+      btn.className = activo
+        ? 'chk-btn text-xs font-medium px-3 py-1.5 rounded-full border transition bg-[var(--' + color + ')] text-white border-[var(--' + color + ')]'
+        : 'chk-btn text-xs font-medium px-3 py-1.5 rounded-full border transition bg-transparent text-[var(--text-muted)] border-[var(--border)]';
+    }
+
+    function renderChecklist() {
+      const cont = document.getElementById('checklist-items');
+      cont.innerHTML = '';
+      CHECKLIST_ITEMS.forEach(function (label) {
+        const row = document.createElement('div');
+        row.className = 'checklist-item p-3 rounded-md border border-[var(--border)] bg-[var(--surface-2)] flex flex-col gap-2';
+        row.dataset.selected = 'Conforme';
+        row.innerHTML =
+          '<span class="text-sm font-medium" data-label>' + label + '</span>' +
+          '<div class="flex flex-wrap gap-2" data-options>' +
+          '<button type="button" class="chk-btn" data-value="Conforme">Conforme</button>' +
+          '<button type="button" class="chk-btn" data-value="No conforme">No conforme</button>' +
+          '<button type="button" class="chk-btn" data-value="Requiere intervención">Requiere intervención</button>' +
+          '</div>';
+        cont.appendChild(row);
+
+        const btns = row.querySelectorAll('.chk-btn');
+        btns.forEach(function (b) {
+          pintarBoton(b, b.dataset.value === row.dataset.selected);
+          b.addEventListener('click', function () {
+            row.dataset.selected = b.dataset.value;
+            btns.forEach(function (bb) { pintarBoton(bb, bb.dataset.value === row.dataset.selected); });
+          });
+        });
+      });
+    }
+
+    function collectChecklist() {
+      const rows = document.querySelectorAll('#checklist-items .checklist-item');
+      const data = {};
+      let resultadoGeneral = 'Conforme';
+      rows.forEach(function (row) {
+        const label = row.querySelector('[data-label]').innerText;
+        const valor = row.dataset.selected;
+        data[label] = valor;
+        if (valor === 'No conforme' || valor === 'Requiere intervención') { resultadoGeneral = 'Requiere intervención'; }
+      });
+      return { checklist: data, resultado: resultadoGeneral };
+    }
+
+    /* ---------- FOTOS ---------- */
+    function comprimirImagen(file, maxLado, calidad) {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = function () {
+            const escala = Math.min(1, maxLado / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * escala);
+            canvas.height = Math.round(img.height * escala);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', calidad));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function onFotosElegidas(ev) {
+      const files = Array.from(ev.target.files).slice(0, 6);
+      if (ev.target.files.length > 6) { showToast('Se usarán solo las primeras 6 fotos', 'warning'); }
+      fotosSeleccionadas = [];
+      const prev = document.getElementById('fotos-preview');
+      prev.innerHTML = '';
+      for (const f of files) {
+        try {
+          const dataUrl = await comprimirImagen(f, 1280, 0.7);
+          fotosSeleccionadas.push({ nombre: f.name, base64: dataUrl });
+          const im = document.createElement('img');
+          im.src = dataUrl;
+          im.className = 'w-full h-20 object-cover rounded-md border border-[var(--border)]';
+          prev.appendChild(im);
+        } catch (e) {
+          showToast('No se pudo leer ' + f.name, 'error');
+        }
+      }
+    }
+
+    function abrirChecklistModal(idEquipo, equipo, centro, tipo) {
+      equipoActual = { idEquipo: idEquipo, equipo: equipo, centro: centro, tipo: tipo };
+      document.getElementById('modal-subtitulo').innerText = equipo + ' · ' + centro + ' · ' + tipo;
+      renderChecklist();
+      document.getElementById('obs-mantenimiento').value = '';
+      document.getElementById('rep-problema').value = '';
+      document.getElementById('rep-accion').value = '';
+      document.getElementById('rep-repuesto').value = '';
+      fotosSeleccionadas = [];
+      document.getElementById('fotos-mantenimiento').value = '';
+      document.getElementById('fotos-preview').innerHTML = '';
+      document.getElementById('modal-checklist').classList.remove('hidden');
+    }
+
+    function cerrarModal() {
+      document.getElementById('modal-checklist').classList.add('hidden');
+    }
+
+    function abrirHistorial(idEquipo, equipo) {
+      document.getElementById('hist-titulo').innerText = 'Historial — ' + equipo;
+      document.getElementById('hist-lista').innerHTML = '<p class="text-sm text-[var(--text-muted)]">Cargando...</p>';
+      document.getElementById('modal-historial').classList.remove('hidden');
+
+      google.script.run
+        .withSuccessHandler(function (registros) {
+          var cont = document.getElementById('hist-lista');
+          if (!registros.length) {
+            cont.innerHTML = '<p class="text-sm text-[var(--text-muted)]">Sin registros aún.</p>';
+            return;
+          }
+          cont.innerHTML = registros.map(function (r) {
+            var fecha = new Date(r.fecha).toLocaleDateString('es-PY');
+            var badge = r.tipo === 'Mantenimiento' ? 'success' : 'warning';
+            var pdfLink = r.pdfUrl ? '<a href="' + r.pdfUrl + '" target="_blank" class="text-[var(--teal)] underline text-xs">Ver PDF</a>' : '';
+            var fotosHtml = (r.fotos && r.fotos.length)
+              ? '<div class="mt-1 flex flex-wrap gap-3">' + r.fotos.map(function (u, n) {
+                  return '<a href="' + u + '" target="_blank" class="text-[var(--teal)] underline text-xs"><i class="fa-solid fa-image"></i> Foto ' + (n + 1) + '</a>';
+                }).join('') + '</div>'
+              : '';
+            return '<div class="p-3 rounded-md border border-[var(--border)] bg-[var(--surface-2)] mb-2">' +
+              '<div class="flex justify-between items-center mb-1">' +
+              '<span class="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--' + badge + '-soft)] text-[var(--' + badge + ')]">' + r.tipo + '</span>' +
+              '<span class="text-xs mono text-[var(--text-muted)]">' + fecha + '</span></div>' +
+              '<p class="text-sm">' + r.detalle + '</p>' +
+              '<p class="text-xs text-[var(--text-muted)] mt-1">' + r.observaciones + '</p>' +
+              (pdfLink ? '<div class="mt-1">' + pdfLink + '</div>' : '') +
+              fotosHtml +
+              '</div>';
+          }).join('');
+        })
+        .withFailureHandler(function (err) { showToast('Error al cargar historial: ' + err.message, 'error'); })
+        .obtenerHistorialEquipo(idEquipo, tokenPrivado);
+    }
+
+    function cerrarHistorial() {
+      document.getElementById('modal-historial').classList.add('hidden');
+    }
+
+    function guardarMantenimiento() {
+      const btn = document.getElementById('btn-guardar-mant');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+
+      const resultadoChecklist = collectChecklist();
+      const datos = {
+        idEquipo: equipoActual.idEquipo,
+        equipo: equipoActual.equipo,
+        centro: equipoActual.centro,
+        tipo: equipoActual.tipo,
+        fechaEjecucion: new Date().toISOString(),
+        tecnico: 'Ingeniero Blas',
+        resultado: resultadoChecklist.resultado,
+        observaciones: document.getElementById('obs-mantenimiento').value,
+        checklist: resultadoChecklist.checklist,
+        fotos: fotosSeleccionadas
+      };
+      const problema = document.getElementById('rep-problema').value.trim();
+
+      showToast(fotosSeleccionadas.length ? 'Guardando mantenimiento y subiendo fotos…' : 'Guardando mantenimiento…', 'info');
+
+      function liberarBoton() {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+
+      google.script.run
+        .withSuccessHandler(function (resMantenimiento) {
+          // A partir de acá solo viajan los IDs/links de las fotos (no el base64)
+          datos.fotos = (resMantenimiento && resMantenimiento.fotos) || [];
+
+          if (problema !== '') {
+            google.script.run.registrarFalla({
+              idEquipo: datos.idEquipo,
+              problema: problema,
+              accionRealizada: document.getElementById('rep-accion').value,
+              repuestoUtilizado: document.getElementById('rep-repuesto').value,
+              estadoFinal: document.getElementById('rep-estado').value
+            }, tokenPrivado);
+          }
+
+          google.script.run
+            .withSuccessHandler(function (resPdf) {
+              liberarBoton();
+              cerrarModal();
+              cargarDashboard();
+              cargarPendientes();
+              showToast('Mantenimiento guardado e informe generado', 'success');
+              showConfirm('Enviar por WhatsApp', '¿Querés abrir el enlace para enviar el PDF por WhatsApp?')
+                .then(function (ok) {
+                  if (ok && resPdf && resPdf.linkWhatsApp) { window.open(resPdf.linkWhatsApp, '_blank'); }
+                });
+            })
+            .withFailureHandler(function (err) {
+              liberarBoton();
+              showToast('Error al generar el PDF: ' + err.message, 'error');
+            })
+            .generarPDFMantenimiento(datos, tokenPrivado);
+        })
+        .withFailureHandler(function (err) {
+          liberarBoton();
+          showToast('Error al guardar: ' + err.message, 'error');
+        })
+        .registrarMantenimiento(datos, tokenPrivado);
+    }
+
+    /* ---------- INFORME DE REPARACIÓN ---------- */
+    async function procesarFotosInput(input, previewId, max) {
+      const lista = [];
+      const files = Array.from(input.files).slice(0, max);
+      if (input.files.length > max) { showToast('Se usarán solo las primeras ' + max + ' fotos', 'warning'); }
+      const prev = document.getElementById(previewId);
+      prev.innerHTML = '';
+      for (const f of files) {
+        try {
+          const dataUrl = await comprimirImagen(f, 1280, 0.7);
+          lista.push({ nombre: f.name, base64: dataUrl });
+          const im = document.createElement('img');
+          im.src = dataUrl;
+          im.className = 'w-full h-16 object-cover rounded-md border border-[var(--border)]';
+          prev.appendChild(im);
+        } catch (e) {
+          showToast('No se pudo leer ' + f.name, 'error');
+        }
+      }
+      return lista;
+    }
+
+    function abrirModalReparacion() {
+      ['rp-falla', 'rp-diagnostico', 'rp-trabajo', 'rp-repuestos', 'rp-horas', 'rp-recibido'].forEach(function (id) {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('rp-estado').value = 'Operativo';
+      fotosAntes = []; fotosDespues = [];
+      document.getElementById('rp-fotos-antes').value = '';
+      document.getElementById('rp-fotos-despues').value = '';
+      document.getElementById('rp-prev-antes').innerHTML = '';
+      document.getElementById('rp-prev-despues').innerHTML = '';
+
+      const sel = document.getElementById('rp-equipo');
+      sel.innerHTML = '';
+      const cargando = document.createElement('option');
+      cargando.value = ''; cargando.textContent = 'Cargando equipos…';
+      sel.appendChild(cargando);
+      document.getElementById('modal-reparacion').classList.remove('hidden');
+
+      google.script.run
+        .withSuccessHandler(function (equipos) {
+          equiposCache = equipos || [];
+          sel.innerHTML = '';
+          const first = document.createElement('option');
+          first.value = '';
+          first.textContent = equiposCache.length ? 'Seleccionar equipo…' : 'No hay equipos registrados';
+          sel.appendChild(first);
+          equiposCache.forEach(function (e, i) {
+            const opt = document.createElement('option');
+            opt.value = String(i);
+            opt.textContent = e.centro + ' · ' + e.nombre + (e.serie && e.serie !== 'N/A' ? ' (' + e.serie + ')' : '');
+            sel.appendChild(opt);
+          });
+        })
+        .withFailureHandler(function (err) {
+          showToast('No se pudieron cargar los equipos: ' + err.message, 'error');
+        })
+        .obtenerEquipos(tokenPrivado);
+    }
+
+    function cerrarModalReparacion() {
+      document.getElementById('modal-reparacion').classList.add('hidden');
+    }
+
+    function guardarReparacion() {
+      const btn = document.getElementById('btn-guardar-rep');
+      if (btn.disabled) return;
+
+      const idx = document.getElementById('rp-equipo').value;
+      if (idx === '') { showToast('Seleccioná el equipo', 'error'); return; }
+      const eq = equiposCache[Number(idx)];
+      const falla = document.getElementById('rp-falla').value.trim();
+      const trabajo = document.getElementById('rp-trabajo').value.trim();
+      if (!falla || !trabajo) { showToast('Completá la falla reportada y el trabajo realizado', 'error'); return; }
+
+      const datos = {
+        idEquipo: eq.id,
+        equipo: eq.nombre,
+        centro: eq.centro,
+        fechaEjecucion: new Date().toISOString(),
+        tecnico: 'Ingeniero Blas',
+        falla: falla,
+        diagnostico: document.getElementById('rp-diagnostico').value.trim(),
+        trabajo: trabajo,
+        repuestos: document.getElementById('rp-repuestos').value.trim(),
+        horas: document.getElementById('rp-horas').value,
+        estadoFinal: document.getElementById('rp-estado').value,
+        recibidoPor: document.getElementById('rp-recibido').value.trim(),
+        fotosAntes: fotosAntes,
+        fotosDespues: fotosDespues
+      };
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      showToast('Guardando informe y generando PDF…', 'info');
+
+      google.script.run
+        .withSuccessHandler(function (res) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60');
+          cerrarModalReparacion();
+          showToast('Informe de reparación generado', 'success');
+          showConfirm('Enviar por WhatsApp', '¿Querés abrir el enlace para enviar el PDF por WhatsApp?')
+            .then(function (ok) {
+              if (ok && res && res.linkWhatsApp) { window.open(res.linkWhatsApp, '_blank'); }
+            });
+        })
+        .withFailureHandler(function (err) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60');
+          showToast('Error al guardar el informe: ' + err.message, 'error');
+        })
+        .registrarInformeReparacion(datos, tokenPrivado);
+    }
+
+    /* ---------- VISTAS (Resumen / Trabajo) ---------- */
+    function pintarTabs(v) {
+      const act = 'bg-[var(--teal)] text-white border-[var(--teal)]';
+      const ina = 'bg-transparent text-[var(--text-muted)] border-[var(--border)]';
+      document.getElementById('tab-resumen').className = 'px-4 py-2 text-sm font-medium rounded-md border transition ' + (v === 'resumen' ? act : ina);
+      document.getElementById('tab-trabajo').className = 'px-4 py-2 text-sm font-medium rounded-md border transition ' + (v === 'trabajo' ? act : ina);
+    }
+
+    function mostrarVista(v) {
+      if (v === 'trabajo' && !tokenPrivado) { abrirPrivado(); return; }
+      document.getElementById('vista-resumen').classList.toggle('hidden', v !== 'resumen');
+      document.getElementById('vista-trabajo').classList.toggle('hidden', v !== 'trabajo');
+      pintarTabs(v);
+      if (v === 'resumen') { cargarResumen(); }
+    }
+
+    function entrarTrabajo() {
+      mostrarVista('trabajo');
+      cargarDashboard();
+      cargarPendientes();
+      cargarOsmosisRecientes();
+    }
+
+    function sesionVencida() {
+      if (!tokenPrivado) return;
+      tokenPrivado = null;
+      clientesPrivados = [];
+      ['modal-privado', 'modal-osmosis', 'modal-servicio', 'modal-checklist', 'modal-reparacion',
+       'modal-equipo', 'modal-centro', 'modal-historial'].forEach(function (id) {
+        document.getElementById(id).classList.add('hidden');
+      });
+      mostrarVista('resumen');
+    }
+
+    /* ---------- RESUMEN DE JEFATURA ---------- */
+    function fechaCorta(iso) {
+      return iso ? new Date(iso).toLocaleDateString('es-PY') : '-';
+    }
+
+    function badgeEstado(estado) {
+      const e = String(estado || '').toLowerCase();
+      let color = 'success';
+      if (e.indexOf('fuera') >= 0) color = 'danger';
+      else if (e.indexOf('observ') >= 0) color = 'warning';
+      return '<span class="text-xs px-2 py-0.5 rounded-full bg-[var(--' + color + '-soft)] text-[var(--' + color + ')]">' + esc(estado || 'Operativo') + '</span>';
+    }
+
+    function semaforoCentro(c) {
+      const os = c.osmosis;
+      if (c.fuera > 0 || c.vencidos > 0 || (os && (os.alertas || os.proximaVencida))) return 'danger';
+      if (c.semana > 0 || c.observacion > 0) return 'warning';
+      return 'success';
+    }
+
+    function cargarResumen() {
+      const cont = document.getElementById('res-centros');
+      cont.innerHTML = '<p class="text-sm text-[var(--text-muted)]">Cargando...</p>';
+      google.script.run
+        .withSuccessHandler(function (res) { renderResumen(res); })
+        .withFailureHandler(function (err) {
+          cont.innerHTML = '<p class="text-sm text-[var(--danger)]">No se pudo cargar el resumen: ' + esc(err.message) + '</p>';
+        })
+        .obtenerResumenJefatura();
+    }
+
+    function renderResumen(res) {
+      const centros = res.centros || [];
+      let operativas = 0, maquinas = 0, fuera = 0, vencidos = 0, alertas = 0;
+      centros.forEach(function (c) {
+        operativas += c.operativas; maquinas += c.maquinas; fuera += c.fuera; vencidos += c.vencidos;
+        if (c.osmosis && c.osmosis.alertas) alertas++;
+      });
+      document.getElementById('res-tot-operativas').textContent = operativas + ' / ' + maquinas;
+      document.getElementById('res-tot-fuera').textContent = fuera;
+      document.getElementById('res-tot-vencidos').textContent = vencidos;
+      document.getElementById('res-tot-alertas').textContent = alertas;
+
+      document.getElementById('res-centros').innerHTML = centros.map(function (c, i) {
+        const sem = semaforoCentro(c);
+        const os = c.osmosis;
+        let osHtml;
+        if (!os) {
+          osHtml = '<p class="text-xs text-[var(--text-muted)]">Sin informes de ósmosis todavía.</p>';
+        } else {
+          osHtml = '<p class="text-xs"><span class="text-[var(--text-muted)]">Último informe:</span> ' + fechaCorta(os.fecha) + ' · ' + esc(os.tipo) + '</p>' +
+            '<div class="flex flex-wrap items-center gap-2 mt-1">' + badgeEstado(os.estado) +
+            (os.alertas ? '<span class="text-xs px-2 py-0.5 rounded-full bg-[var(--danger-soft)] text-[var(--danger)]" title="' + esc(os.alertas) + '">Con alertas</span>' : '') +
+            '</div>' +
+            '<p class="text-xs mt-1 ' + (os.proximaVencida ? 'text-[var(--danger)] font-medium' : 'text-[var(--text-muted)]') + '">Próximo mantenimiento: ' + fechaCorta(os.proxima) + (os.proximaVencida ? ' (vencido)' : '') + '</p>';
+        }
+        return '<div class="rounded-lg border border-[var(--border)] border-l-4 border-l-[var(--' + sem + ')] bg-[var(--surface)] p-4">' +
+          '<div class="flex justify-between items-center mb-2"><h3 class="font-semibold text-sm">' + esc(c.nombre) + '</h3>' +
+          '<span class="w-3 h-3 rounded-full bg-[var(--' + sem + ')]"></span></div>' +
+          '<p class="text-xs"><span class="text-[var(--text-muted)]">Máquinas:</span> ' + c.operativas + ' operativas de ' + c.maquinas +
+          (c.observacion ? ' · ' + c.observacion + ' en observación' : '') + (c.fuera ? ' · <span class="text-[var(--danger)] font-medium">' + c.fuera + ' fuera de servicio</span>' : '') + '</p>' +
+          '<p class="text-xs mt-1"><span class="text-[var(--text-muted)]">Mantenimientos:</span> ' +
+          (c.vencidos ? '<span class="text-[var(--danger)] font-medium">' + c.vencidos + ' vencidos</span> · ' : '') +
+          c.semana + ' esta semana · ' + c.proximos30 + ' próximos 30 días · ' + c.realizadosMes + ' realizados este mes</p>' +
+          '<div class="mt-2 pt-2 border-t border-[var(--border)]"><p class="text-xs font-medium mb-1"><i class="fa-solid fa-droplet text-[var(--info)]"></i> Ósmosis</p>' + osHtml + '</div>' +
+          '<button onclick="abrirDetalleCentro(' + i + ')" class="mt-3 w-full text-xs border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] px-3 py-2 rounded-md transition">Ver detalle</button>' +
+          '</div>';
+      }).join('');
+      document.getElementById('res-actualizado').textContent = 'Actualizado: ' + new Date(res.actualizado).toLocaleString('es-PY');
+    }
+
+    function cerrarDetalle() {
+      document.getElementById('modal-detalle').classList.add('hidden');
+    }
+
+    function abrirDetalleCentro(i) {
+      document.getElementById('det-titulo').textContent = 'Cargando…';
+      document.getElementById('det-cuerpo').innerHTML = '<p class="text-sm text-[var(--text-muted)]">Cargando...</p>';
+      document.getElementById('modal-detalle').classList.remove('hidden');
+      google.script.run
+        .withSuccessHandler(function (d) { renderDetalleCentro(d); })
+        .withFailureHandler(function (err) {
+          document.getElementById('det-cuerpo').innerHTML = '<p class="text-sm text-[var(--danger)]">No se pudo cargar: ' + esc(err.message) + '</p>';
+        })
+        .obtenerDetalleCentro(i);
+    }
+
+    function renderDetalleCentro(d) {
+      document.getElementById('det-titulo').textContent = d.nombre;
+      const hoyIso = new Date().toISOString();
+
+      const equipos = d.equipos.length ? d.equipos.map(function (e) {
+        const vencido = e.proxima && e.proxima < hoyIso;
+        return '<div class="p-3 rounded-md border border-[var(--border)] bg-[var(--surface-2)] flex justify-between items-center gap-2">' +
+          '<div><p class="text-sm font-medium">' + esc(e.nombre) + (e.serie && e.serie !== 'N/A' ? ' <span class="text-xs text-[var(--text-muted)]">(' + esc(e.serie) + ')</span>' : '') + '</p>' +
+          '<p class="text-xs ' + (vencido ? 'text-[var(--danger)] font-medium' : 'text-[var(--text-muted)]') + '">' + (e.proxima ? 'Próximo: ' + fechaCorta(e.proxima) + (e.tipo ? ' · ' + esc(e.tipo) : '') + (vencido ? ' (vencido)' : '') : 'Sin mantenimiento programado') + '</p></div>' +
+          badgeEstado(e.estado) + '</div>';
+      }).join('') : '<p class="text-sm text-[var(--text-muted)]">No hay máquinas registradas.</p>';
+
+      const osmosis = d.osmosis.length ? d.osmosis.map(function (o) {
+        const pdf = o.pdfUrl ? '<a href="' + esc(o.pdfUrl) + '" target="_blank" class="text-[var(--teal)] underline text-xs">Ver PDF</a>' : '';
+        const datos = [];
+        if (o.condPermeado) datos.push('Cond. permeado ' + esc(o.condPermeado) + ' µS/cm');
+        if (o.rechazoSalino) datos.push('Rechazo ' + esc(o.rechazoSalino) + ' %');
+        if (o.recuperacion) datos.push('Recuperación ' + esc(o.recuperacion) + ' %');
+        if (o.cloro) datos.push('Cloro ' + esc(o.cloro) + ' mg/L');
+        return '<div class="p-3 rounded-md border border-[var(--border)] bg-[var(--surface-2)]">' +
+          '<div class="flex justify-between items-center mb-1"><span class="text-sm font-medium">' + esc(o.tipo) + '</span><span class="text-xs mono text-[var(--text-muted)]">' + fechaCorta(o.fecha) + '</span></div>' +
+          '<div class="flex flex-wrap items-center gap-2">' + badgeEstado(o.estado) +
+          (o.alertas ? '<span class="text-xs px-2 py-0.5 rounded-full bg-[var(--danger-soft)] text-[var(--danger)]">Con alertas</span>' : '') + pdf + '</div>' +
+          (datos.length ? '<p class="text-xs text-[var(--text-muted)] mt-1">' + datos.join(' · ') + '</p>' : '') +
+          (o.alertas ? '<p class="text-xs text-[var(--danger)] mt-1">' + esc(o.alertas) + '</p>' : '') + '</div>';
+      }).join('') : '<p class="text-sm text-[var(--text-muted)]">Sin informes de ósmosis.</p>';
+
+      const reps = d.reparaciones.length ? d.reparaciones.map(function (r) {
+        const pdf = r.pdfUrl ? ' <a href="' + esc(r.pdfUrl) + '" target="_blank" class="text-[var(--teal)] underline text-xs">Ver PDF</a>' : '';
+        return '<div class="p-3 rounded-md border border-[var(--border)] bg-[var(--surface-2)]">' +
+          '<div class="flex justify-between items-center mb-1"><span class="text-sm font-medium">' + esc(r.equipo) + '</span><span class="text-xs mono text-[var(--text-muted)]">' + fechaCorta(r.fecha) + '</span></div>' +
+          '<p class="text-xs">' + esc(r.problema) + '</p>' +
+          '<div class="flex items-center gap-2 mt-1">' + badgeEstado(r.estado) + pdf + '</div></div>';
+      }).join('') : '<p class="text-sm text-[var(--text-muted)]">Sin reparaciones registradas.</p>';
+
+      document.getElementById('det-cuerpo').innerHTML =
+        '<div><h4 class="font-medium text-sm mb-3 text-[var(--text-muted)]">Máquinas</h4><div class="space-y-2">' + equipos + '</div></div>' +
+        '<div><h4 class="font-medium text-sm mb-3 text-[var(--text-muted)]">Planta de ósmosis — últimos informes</h4><div class="space-y-2">' + osmosis + '</div></div>' +
+        '<div><h4 class="font-medium text-sm mb-3 text-[var(--text-muted)]">Reparaciones recientes</h4><div class="space-y-2">' + reps + '</div></div>';
+    }
+
+    /* ---------- UTILIDADES ---------- */
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function llenarSelect(sel, valores, textoInicial) {
+      sel.innerHTML = '';
+      const first = document.createElement('option');
+      first.value = '';
+      first.textContent = valores.length ? textoInicial : 'No hay registros';
+      sel.appendChild(first);
+      valores.forEach(function (v) {
+        const opt = document.createElement('option');
+        opt.value = v; opt.textContent = v;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderChecklistGeneral(contId, items) {
+      const cont = document.getElementById(contId);
+      cont.innerHTML = '';
+      items.forEach(function (label) {
+        const row = document.createElement('div');
+        row.className = 'checklist-item p-3 rounded-md border border-[var(--border)] bg-[var(--surface-2)] flex flex-col gap-2';
+        row.dataset.selected = 'Conforme';
+        const span = document.createElement('span');
+        span.className = 'text-sm font-medium';
+        span.setAttribute('data-label', '');
+        span.textContent = label;
+        const opts = document.createElement('div');
+        opts.className = 'flex flex-wrap gap-2';
+        row.appendChild(span);
+        row.appendChild(opts);
+        ['Conforme', 'No conforme', 'Requiere intervención'].forEach(function (v) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.dataset.value = v; b.textContent = v;
+          opts.appendChild(b);
+        });
+        cont.appendChild(row);
+        const btns = opts.querySelectorAll('button');
+        btns.forEach(function (b) {
+          pintarBoton(b, b.dataset.value === row.dataset.selected);
+          b.addEventListener('click', function () {
+            row.dataset.selected = b.dataset.value;
+            btns.forEach(function (bb) { pintarBoton(bb, bb.dataset.value === row.dataset.selected); });
+          });
+        });
+      });
+    }
+
+    function collectChecklistGeneral(contId) {
+      const data = {};
+      document.querySelectorAll('#' + contId + ' .checklist-item').forEach(function (row) {
+        data[row.querySelector('[data-label]').textContent] = row.dataset.selected;
+      });
+      return data;
+    }
+
+    function htmlItemInforme(r) {
+      const fecha = r.fecha ? new Date(r.fecha).toLocaleDateString('es-PY') : '';
+      const alerta = r.alertas ? '<span class="text-xs px-2 py-0.5 rounded-full bg-[var(--danger-soft)] text-[var(--danger)]" title="' + esc(r.alertas) + '">Con alertas</span>' : '';
+      const pdf = r.pdfUrl ? '<a href="' + esc(r.pdfUrl) + '" target="_blank" class="text-[var(--teal)] underline text-xs">Ver PDF</a>' : '';
+      return '<div class="p-3 rounded-md border border-[var(--border)] bg-[var(--surface-2)]">' +
+        '<div class="flex justify-between items-center mb-1 gap-2"><span class="text-sm font-medium">' + esc(r.centro) + '</span><span class="text-xs mono text-[var(--text-muted)]">' + fecha + '</span></div>' +
+        '<div class="flex flex-wrap items-center gap-2"><span class="text-xs text-[var(--text-muted)]">' + esc(r.tipo) + (r.estado ? ' · ' + esc(r.estado) : '') + '</span>' + alerta + pdf + '</div></div>';
+    }
+
+    /* ---------- ÓSMOSIS INVERSA ---------- */
+    const CHECKLIST_OSMOSIS = [
+      "Filtro multimedia (arena): retrolavado y estado",
+      "Filtro de carbón activado: retrolavado y estado",
+      "Ablandador: regeneración y nivel de sal",
+      "Filtros de cartucho (5 µm / 1 µm)",
+      "Bomba de alta presión",
+      "Membranas de ósmosis inversa",
+      "Lámpara UV / esterilizador (si aplica)",
+      "Anillo de distribución, tuberías y válvulas",
+      "Tanque de reserva (si aplica)",
+      "Alarmas y medidor de conductividad",
+      "Fugas y estado general de la sala"
+    ];
+
+    const PARAMS_OSMOSIS = [
+      { id: 'pEntrada', label: 'Presión de entrada (psi)' },
+      { id: 'pPrefiltros', label: 'Presión post-prefiltros (psi)' },
+      { id: 'pMembrana', label: 'Presión en membranas (psi)' },
+      { id: 'pRechazo', label: 'Presión de rechazo (psi)' },
+      { id: 'qPermeado', label: 'Caudal de permeado (L/min)' },
+      { id: 'qRechazo', label: 'Caudal de rechazo (L/min)' },
+      { id: 'condEntrada', label: 'Conductividad entrada (µS/cm)' },
+      { id: 'condPermeado', label: 'Conductividad permeado (µS/cm)' },
+      { id: 'temperatura', label: 'Temperatura (°C)' },
+      { id: 'ph', label: 'pH' },
+      { id: 'cloro', label: 'Cloro total post-carbón (mg/L)' },
+      { id: 'dureza', label: 'Dureza post-ablandador (mg/L CaCO₃)' }
+    ];
+
+    function renderParamsOsmosis() {
+      const cont = document.getElementById('ro-params');
+      cont.innerHTML = '';
+      PARAMS_OSMOSIS.forEach(function (p) {
+        const d = document.createElement('div');
+        const l = document.createElement('label');
+        l.className = 'lbl'; l.textContent = p.label;
+        const i = document.createElement('input');
+        i.type = 'number'; i.step = 'any'; i.id = 'ro-p-' + p.id; i.className = 'inp';
+        i.setAttribute('inputmode', 'decimal');
+        i.addEventListener('input', actualizarCalculosOsmosis);
+        d.appendChild(l); d.appendChild(i); cont.appendChild(d);
+      });
+    }
+
+    function actualizarCalculosOsmosis() {
+      const n = function (id) {
+        const v = parseFloat(document.getElementById('ro-p-' + id).value);
+        return isNaN(v) ? null : v;
+      };
+      const qp = n('qPermeado'), qr = n('qRechazo'), ce = n('condEntrada'), cp = n('condPermeado');
+      const partes = [];
+      if (qp !== null && qr !== null && qp + qr > 0) partes.push('Recuperación: ' + (Math.round(qp / (qp + qr) * 1000) / 10) + ' %');
+      if (ce !== null && cp !== null && ce > 0) partes.push('Rechazo salino: ' + (Math.round((1 - cp / ce) * 1000) / 10) + ' %');
+      document.getElementById('ro-calculos').textContent = partes.join('   ·   ');
+    }
+
+    function abrirModalOsmosis(privado) {
+      roPrivado = !!privado;
+      renderChecklistGeneral('ro-checklist', CHECKLIST_OSMOSIS);
+      renderParamsOsmosis();
+      actualizarCalculosOsmosis();
+      ['ro-equipo', 'ro-cartuchos', 'ro-sal', 'ro-membranas', 'ro-otros', 'ro-producto', 'ro-ufc',
+       'ro-endotoxinas', 'ro-obs', 'ro-recom', 'ro-proxima', 'ro-recibido'].forEach(function (id) {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('ro-tipo').selectedIndex = 0;
+      document.getElementById('ro-uv').value = 'No';
+      document.getElementById('ro-desinf').selectedIndex = 0;
+      document.getElementById('ro-residual').selectedIndex = 0;
+      document.getElementById('ro-estado').selectedIndex = 0;
+      fotosRo = [];
+      document.getElementById('ro-fotos').value = '';
+      document.getElementById('ro-prev').innerHTML = '';
+      document.getElementById('ro-subtitulo').textContent = roPrivado ? 'Área privada' : 'Centros registrados';
+
+      const sel = document.getElementById('ro-centro');
+      if (roPrivado) {
+        llenarSelect(sel, clientesPrivados.map(function (c) { return c.nombre; }), 'Seleccionar cliente…');
+        document.getElementById('modal-osmosis').classList.remove('hidden');
+      } else {
+        llenarSelect(sel, [], 'Cargando…');
+        document.getElementById('modal-osmosis').classList.remove('hidden');
+        google.script.run
+          .withSuccessHandler(function (centros) { llenarSelect(sel, centros || [], 'Seleccionar centro…'); })
+          .withFailureHandler(function (err) { showToast('No se pudieron cargar los centros: ' + err.message, 'error'); })
+          .obtenerCentros(tokenPrivado);
+      }
+    }
+
+    function cerrarModalOsmosis() {
+      document.getElementById('modal-osmosis').classList.add('hidden');
+    }
+
+    function guardarOsmosis() {
+      const btn = document.getElementById('btn-guardar-ro');
+      if (btn.disabled) return;
+      const centro = document.getElementById('ro-centro').value;
+      if (!centro) { showToast('Seleccioná el centro o cliente', 'error'); return; }
+
+      const parametros = {};
+      PARAMS_OSMOSIS.forEach(function (p) { parametros[p.id] = document.getElementById('ro-p-' + p.id).value; });
+      const v = function (id) { return document.getElementById(id).value.trim(); };
+
+      const datos = {
+        privado: roPrivado,
+        centro: centro,
+        tipo: v('ro-tipo'),
+        equipoPlanta: v('ro-equipo'),
+        fechaEjecucion: new Date().toISOString(),
+        tecnico: 'Ingeniero Blas',
+        checklist: collectChecklistGeneral('ro-checklist'),
+        parametros: parametros,
+        consumibles: { cartuchos: v('ro-cartuchos'), sal: v('ro-sal'), membranas: v('ro-membranas'), uv: v('ro-uv'), otros: v('ro-otros') },
+        desinfeccion: { tipo: v('ro-desinf'), producto: v('ro-producto'), residual: v('ro-residual') },
+        calidad: { ufc: v('ro-ufc'), endotoxinas: v('ro-endotoxinas') },
+        observaciones: v('ro-obs'),
+        recomendaciones: v('ro-recom'),
+        estadoFinal: v('ro-estado'),
+        proximaFecha: v('ro-proxima'),
+        recibidoPor: v('ro-recibido'),
+        fotos: fotosRo
+      };
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      showToast('Guardando informe y generando PDF…', 'info');
+
+      google.script.run
+        .withSuccessHandler(function (res) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60');
+          cerrarModalOsmosis();
+          if (res && res.alertas && res.alertas.length) {
+            showToast('Informe generado con ' + res.alertas.length + ' punto(s) de atención', 'warning');
+          } else {
+            showToast('Informe de ósmosis generado', 'success');
+          }
+          if (roPrivado) { cargarInformesPrivados(); } else { cargarOsmosisRecientes(); }
+          showConfirm('Enviar por WhatsApp', '¿Querés abrir el enlace para enviar el PDF por WhatsApp?')
+            .then(function (ok) {
+              if (ok && res && res.linkWhatsApp) { window.open(res.linkWhatsApp, '_blank'); }
+            });
+        })
+        .withFailureHandler(function (err) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60');
+          if (roPrivado) { manejarErrorPrivado(err); } else { showToast('Error al guardar el informe: ' + err.message, 'error'); }
+        })
+        .registrarInformeOsmosis(datos, tokenPrivado);
+    }
+
+    function cargarOsmosisRecientes() {
+      const cont = document.getElementById('lista-osmosis');
+      google.script.run
+        .withSuccessHandler(function (lista) {
+          if (!lista || !lista.length) {
+            cont.innerHTML = '<p class="text-sm text-[var(--text-muted)]">Todavía no hay informes de ósmosis.</p>';
+            return;
+          }
+          cont.innerHTML = lista.map(htmlItemInforme).join('');
+        })
+        .withFailureHandler(function (err) {
+          cont.innerHTML = '<p class="text-sm text-[var(--danger)]">No se pudieron cargar los informes: ' + esc(err.message) + '</p>';
+        })
+        .obtenerInformesOsmosis(tokenPrivado);
+    }
+
+    /* ---------- ÁREA PRIVADA ---------- */
+    function abrirPrivado() {
+      if (tokenPrivado) { entrarTrabajo(); return; }
+      document.getElementById('pin-input').value = '';
+      document.getElementById('pin-error').textContent = '';
+      document.getElementById('modal-pin').classList.remove('hidden');
+      setTimeout(function () { document.getElementById('pin-input').focus(); }, 50);
+    }
+
+    function cerrarPin() {
+      document.getElementById('modal-pin').classList.add('hidden');
+    }
+
+    function enviarPin() {
+      const pin = document.getElementById('pin-input').value;
+      if (!pin) return;
+      const btn = document.getElementById('btn-pin');
+      btn.disabled = true;
+      document.getElementById('pin-error').textContent = '';
+      google.script.run
+        .withSuccessHandler(function (res) {
+          btn.disabled = false;
+          if (res && res.ok) {
+            tokenPrivado = res.token;
+            document.getElementById('pin-input').value = '';
+            cerrarPin();
+            entrarTrabajo();
+          } else {
+            document.getElementById('pin-error').textContent = (res && res.mensaje) || 'No se pudo ingresar.';
+          }
+        })
+        .withFailureHandler(function (err) {
+          btn.disabled = false;
+          document.getElementById('pin-error').textContent = err.message;
+        })
+        .verificarPinPrivado(pin);
+    }
+
+    function abrirPanelPrivado() {
+      document.getElementById('modal-privado').classList.remove('hidden');
+      cargarPanelPrivado();
+    }
+
+    function cerrarPanelPrivado() {
+      document.getElementById('modal-privado').classList.add('hidden');
+    }
+
+    function cerrarSesionPrivada() {
+      tokenPrivado = null;
+      clientesPrivados = [];
+      cerrarPanelPrivado();
+      mostrarVista('resumen');
+      showToast('Sesión cerrada', 'info');
+    }
+
+    function manejarErrorPrivado(err) {
+      showToast(err.message, 'error');
+    }
+
+    function cargarPanelPrivado() {
+      document.getElementById('pv-clientes').innerHTML = '<p class="text-sm text-[var(--text-muted)]">Cargando...</p>';
+      google.script.run
+        .withSuccessHandler(function (clientes) {
+          clientesPrivados = clientes || [];
+          renderClientesPrivados();
+        })
+        .withFailureHandler(manejarErrorPrivado)
+        .listarClientesPrivados(tokenPrivado);
+      cargarInformesPrivados();
+    }
+
+    function renderClientesPrivados() {
+      const cont = document.getElementById('pv-clientes');
+      if (!clientesPrivados.length) {
+        cont.innerHTML = '<p class="text-sm text-[var(--text-muted)]">Todavía no hay clientes registrados.</p>';
+        return;
+      }
+      cont.innerHTML = clientesPrivados.map(function (c) {
+        return '<div class="p-3 rounded-md border border-[var(--border)] bg-[var(--surface-2)]">' +
+          '<p class="text-sm font-medium">' + esc(c.nombre) + '</p>' +
+          '<p class="text-xs text-[var(--text-muted)]">' + esc(c.ubicacion) + (c.contacto ? ' · ' + esc(c.contacto) : '') + '</p></div>';
+      }).join('');
+    }
+
+    function guardarClientePrivado() {
+      const nombre = document.getElementById('pv-nombre').value.trim();
+      if (!nombre) { showToast('Ingresá el nombre del cliente', 'error'); return; }
+      const data = {
+        nombre: nombre,
+        ubicacion: document.getElementById('pv-ubicacion').value.trim(),
+        contacto: document.getElementById('pv-contacto').value.trim()
+      };
+      google.script.run
+        .withSuccessHandler(function () {
+          document.getElementById('pv-nombre').value = '';
+          document.getElementById('pv-ubicacion').value = '';
+          document.getElementById('pv-contacto').value = '';
+          showToast('Cliente registrado', 'success');
+          cargarPanelPrivado();
+        })
+        .withFailureHandler(manejarErrorPrivado)
+        .registrarClientePrivado(tokenPrivado, data);
+    }
+
+    function cargarInformesPrivados() {
+      const cont = document.getElementById('pv-informes');
+      cont.innerHTML = '<p class="text-sm text-[var(--text-muted)]">Cargando...</p>';
+      google.script.run
+        .withSuccessHandler(function (lista) {
+          cont.innerHTML = (lista && lista.length)
+            ? lista.map(htmlItemInforme).join('')
+            : '<p class="text-sm text-[var(--text-muted)]">Todavía no hay informes.</p>';
+        })
+        .withFailureHandler(manejarErrorPrivado)
+        .obtenerInformesPrivados(tokenPrivado);
+    }
+
+    function abrirOsmosisPrivado() {
+      if (!clientesPrivados.length) { showToast('Registrá primero un cliente', 'warning'); return; }
+      abrirModalOsmosis(true);
+    }
+
+    function abrirModalServicio() {
+      if (!clientesPrivados.length) { showToast('Registrá primero un cliente', 'warning'); return; }
+      llenarSelect(document.getElementById('sv-cliente'), clientesPrivados.map(function (c) { return c.nombre; }), 'Seleccionar cliente…');
+      ['sv-equipo', 'sv-motivo', 'sv-diagnostico', 'sv-trabajo', 'sv-repuestos', 'sv-horas', 'sv-recibido'].forEach(function (id) {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('sv-tipo').selectedIndex = 0;
+      document.getElementById('sv-estado').selectedIndex = 0;
+      fotosSv = [];
+      document.getElementById('sv-fotos').value = '';
+      document.getElementById('sv-prev').innerHTML = '';
+      document.getElementById('modal-servicio').classList.remove('hidden');
+    }
+
+    function cerrarModalServicio() {
+      document.getElementById('modal-servicio').classList.add('hidden');
+    }
+
+    function guardarServicio() {
+      const btn = document.getElementById('btn-guardar-sv');
+      if (btn.disabled) return;
+      const v = function (id) { return document.getElementById(id).value.trim(); };
+      if (!v('sv-cliente')) { showToast('Seleccioná el cliente', 'error'); return; }
+      if (!v('sv-equipo') || !v('sv-motivo') || !v('sv-trabajo')) {
+        showToast('Completá equipo, motivo y trabajo realizado', 'error'); return;
+      }
+      const datos = {
+        cliente: v('sv-cliente'),
+        tipoServicio: v('sv-tipo'),
+        equipo: v('sv-equipo'),
+        fechaEjecucion: new Date().toISOString(),
+        tecnico: 'Ingeniero Blas',
+        motivo: v('sv-motivo'),
+        diagnostico: v('sv-diagnostico'),
+        trabajo: v('sv-trabajo'),
+        repuestos: v('sv-repuestos'),
+        horas: v('sv-horas'),
+        estadoFinal: v('sv-estado'),
+        recibidoPor: v('sv-recibido'),
+        fotos: fotosSv
+      };
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      showToast('Guardando informe y generando PDF…', 'info');
+      google.script.run
+        .withSuccessHandler(function (res) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60');
+          cerrarModalServicio();
+          showToast('Informe de servicio generado', 'success');
+          cargarInformesPrivados();
+          showConfirm('Enviar por WhatsApp', '¿Querés abrir el enlace para enviar el PDF por WhatsApp?')
+            .then(function (ok) {
+              if (ok && res && res.linkWhatsApp) { window.open(res.linkWhatsApp, '_blank'); }
+            });
+        })
+        .withFailureHandler(function (err) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60');
+          manejarErrorPrivado(err);
+        })
+        .registrarInformeServicio(datos, tokenPrivado);
+    }
+
+    // Control de modales de gestión
+    function abrirModalCentro() {
+        document.getElementById('modal-centro').classList.remove('hidden');
+    }
+    function cerrarModalCentro() {
+        document.getElementById('modal-centro').classList.add('hidden');
+    }
+    function abrirModalEquipo() {
+        google.script.run
+            .withSuccessHandler(function(centros) {
+                var select = document.getElementById('eq-centro');
+                select.innerHTML = '';
+                centros.forEach(function(centro) {
+                    var opt = document.createElement('option');
+                    opt.value = centro;
+                    opt.innerText = centro;
+                    select.appendChild(opt);
+                });
+                document.getElementById('modal-equipo').classList.remove('hidden');
+            })
+            .obtenerCentros(tokenPrivado);
+    }
+    function cerrarModalEquipo() {
+        document.getElementById('modal-equipo').classList.add('hidden');
+    }
+
+    function guardarCentroWeb() {
+        var nombre = document.getElementById('cen-nombre').value;
+        var ubicacion = document.getElementById('cen-ubicacion').value;
+        var contacto = document.getElementById('cen-contacto').value;
+
+        if(!nombre) { showToast("Ingresa el nombre del centro", "error"); return; }
+
+        showToast("Guardando clínica...", "info");
+
+        google.script.run
+            .withSuccessHandler(function() {
+                showToast("Clínica registrada con éxito.", "success");
+                document.getElementById('cen-nombre').value = '';
+                document.getElementById('cen-ubicacion').value = '';
+                document.getElementById('cen-contacto').value = '';
+                cerrarModalCentro();
+            })
+            .withFailureHandler(function(err) {
+                showToast('Error al guardar: ' + err.message, 'error');
+            })
+            .registrarCentro({ nombre: nombre, ubicacion: ubicacion, contacto: contacto }, tokenPrivado);
+    }
+
+    function guardarEquipoWeb() {
+        var centro = document.getElementById('eq-centro').value;
+        var nombre = document.getElementById('eq-nombre').value;
+        var serie = document.getElementById('eq-serie').value;
+        var tipoMant = document.getElementById('eq-tipomant').value;
+        var fechaProx = document.getElementById('eq-fecha').value;
+        
+        if(!nombre || !fechaProx) { showToast("Falta el nombre de la máquina o la fecha", "error"); return; }
+        
+        showToast("Guardando máquina...", "info");
+        
+        google.script.run
+            .withSuccessHandler(function() {
+                showToast("Máquina agregada a la agenda con éxito.", "success");
+                document.getElementById('eq-nombre').value = '';
+                document.getElementById('eq-serie').value = '';
+                document.getElementById('eq-fecha').value = '';
+                cerrarModalEquipo();
+                cargarDashboard();
+                cargarPendientes();
+            })
+            .withFailureHandler(function(err) {
+                showToast('Error al guardar: ' + err.message, 'error');
+            })
+            .registrarEquipoApp({ centro: centro, nombre: nombre, serie: serie, tipoMant: tipoMant, fechaProx: fechaProx }, tokenPrivado);
+    }
+
+  </script>
+</body>
+</html>
