@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElectroMed S.A. - Agenda Biomédica</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🩺</text></svg>">
+<!-- Tailwind (Play CDN) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['"Space Grotesk"', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace']
+        }
+      }
+    }
+  }
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<style>
+  :root {
+    --bg:#F4F7FA; --surface:#FFFFFF; --surface-2:#EDF1F5; --border:#DCE4EB;
+    --text:#152230; --text-muted:#5E7080;
+    --teal:#0D9488; --teal-soft:#E3F5F2;
+    --danger:#DC2626; --danger-soft:#FCE8E8;
+    --warning:#D97706; --warning-soft:#FDF1DF;
+    --info:#2563EB; --info-soft:#E6EEFC;
+    --success:#059669; --success-soft:#E1F5EE;
+  }
+  html.dark {
+    --bg:#0A121D; --surface:#101B29; --surface-2:#16233A; --border:#223349;
+    --text:#E7EEF4; --text-muted:#8FA3B8;
+    --teal:#2DD4BF; --teal-soft:#123B37;
+    --danger:#F87171; --danger-soft:#3B1616;
+    --warning:#FBBF24; --warning-soft:#3A2A0C;
+    --info:#60A5FA; --info-soft:#122A47;
+    --success:#34D399; --success-soft:#0F3327;
+  }
+  body { background:var(--bg); color:var(--text); font-family:'Space Grotesk',sans-serif; }
+  .mono { font-family:'JetBrains Mono', monospace; }
+  .skeleton-num{ display:inline-block; width:2.5rem; height:1.9rem; border-radius:.375rem; background:var(--border); animation:pulseSkeleton 1.4s ease-in-out infinite; }
+  @keyframes pulseSkeleton{0%,100%{opacity:.45}50%{opacity:.9}}
+  .led{ box-shadow:0 0 6px 1px var(--teal); }
+  .chk-btn{ cursor:pointer; }
+  .toast-enter{ animation: toastIn .25s ease-out; }
+  .toast-exit{ animation: toastOut .25s ease-in forwards; }
+  @keyframes toastIn{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:translateY(0);} }
+  @keyframes toastOut{ from{ opacity:1;} to{ opacity:0; transform:translateY(8px);} }
+  ::selection{ background:var(--teal); color:#fff; }
+  .inp{ width:100%; border-radius:.375rem; padding:.625rem; font-size:.875rem; background:var(--surface-2); border:1px solid var(--border); outline:none; color:var(--text); }
+  .inp:focus{ box-shadow:0 0 0 2px var(--info); }
+  .lbl{ display:block; font-size:.75rem; font-weight:500; color:var(--text-muted); margin-bottom:.25rem; }
+</style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b transition-colors duration-200 bg-[var(--surface)] border-[var(--border)]">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div id="marca-monograma" class="w-10 h-10 rounded-md flex items-center justify-center font-mono font-semibold text-sm bg-[var(--teal)] text-white">EM</div>
+        <div>
+          <h1 id="marca-nombre" class="text-base font-semibold leading-tight">ElectroMed S.A.</h1>
+          <p class="text-xs text-[var(--text-muted)]">Agenda de mantenimiento biomédico</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-2 text-xs mono text-[var(--text-muted)]">
+          <span class="w-2 h-2 rounded-full bg-[var(--teal)] led"></span>
+          Sistema activo
+        </div>
+        <button id="theme-toggle" aria-label="Cambiar tema" class="w-9 h-9 rounded-md flex items-center justify-center border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors">
+          <i id="theme-icon" class="fa-solid fa-sun"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="max-w-6xl mx-auto px-4 pt-4 flex gap-2">
+    <button id="tab-resumen" onclick="mostrarVista('resumen')" class="px-4 py-2 text-sm font-medium rounded-md border transition"><i class="fa-solid fa-chart-pie"></i> Resumen</button>
+    <button id="tab-trabajo" onclick="mostrarVista('trabajo')" class="px-4 py-2 text-sm font-medium rounded-md border transition"><i class="fa-solid fa-lock"></i> Trabajo</button>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    <!-- ================= VISTA: RESUMEN (jefatura, solo lectura) ================= -->
+    <div id="vista-resumen" class="space-y-6">
+      <section>
+        <h2 class="text-base font-semibold mb-3 flex items-center gap-2"><i class="fa-solid fa-chart-pie text-[var(--teal)]"></i> Resumen general — 4 centros</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="rounded-lg border border-[var(--border)] border-l-4 border-l-[var(--success)] bg-[var(--surface)] p-4">
+            <p class="text-xs text-[var(--text-muted)] mb-1">Máquinas operativas</p>
+            <p id="res-tot-operativas" class="mono text-2xl font-semibold">–</p>
+          </div>
+          <div class="rounded-lg border border-[var(--border)] border-l-4 border-l-[var(--danger)] bg-[var(--surface)] p-4">
+            <p class="text-xs text-[var(--text-muted)] mb-1">Fuera de servicio</p>
+            <p id="res-tot-fuera" class="mono text-2xl font-semibold">–</p>
+          </div>
+          <div class="rounded-lg border border-[var(--border)] border-l-4 border-l-[var(--warning)] bg-[var(--surface)] p-4">
+            <p class="text-xs text-[var(--text-muted)] mb-1">Mantenimientos vencidos</p>
+            <p id="res-tot-vencidos" class="mono text-2xl font-semibold">–</p>
+          </div>
+          <div class="rounded-lg border border-[var(--border)] border-l-4 border-l-[var(--info)] bg-[var(--surface)] p-4">
+            <p class="text-xs text-[var(--text-muted)] mb-1">Ósmosis con alertas</p>
+            <p id="res-tot-alertas" class="mono text-2xl font-semibold">–</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-base font-semibold flex items-center gap-2"><i class="fa-solid fa-hospital text-[var(--teal)]"></i> Centros</h2>
+          <button onclick="cargarResumen()" class="text-xs border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5"><i class="fa-solid fa-rotate"></i> Actualizar</button>
+        </div>
+        <div id="res-centros" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <p id="res-actualizado" class="text-xs text-[var(--text-muted)] mt-3"></p>
+      </section>
+    </div>
+
+    <!-- ================= VISTA: TRABAJO (ingeniero, con clave) ================= -->
+    <div id="vista-trabajo" class="hidden space-y-6">
+
+    <!-- Botones de Gestión Rápida -->
+    <section class="flex flex-wrap gap-3">
+        <button onclick="abrirModalCentro()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl font-medium transition flex items-center gap-2 shadow-sm">
+            <i class="fa-solid fa-hospital text-cyan-400"></i> + Registrar Clínica / Centro
+        </button>
+        <button onclick="abrirModalEquipo()" class="bg-blue-700 hover:bg-blue-800 text-white text-sm px-4 py-2.5 rounded-xl font-medium transition flex items-center gap-2 shadow-sm">
+            <i class="fa-solid fa-laptop-medical text-cyan-300"></i> + Agregar Máquina a Mantenimiento
+        </button>
+        <button onclick="abrirModalReparacion()" class="bg-amber-600 hover:bg-amber-700 text-white text-sm px-4 py-2.5 rounded-xl font-medium transition flex items-center gap-2 shadow-sm">
+            <i class="fa-solid fa-screwdriver-wrench"></i> + Nuevo informe de reparación
+        </button>
+        <button onclick="abrirModalOsmosis(false)" class="bg-cyan-700 hover:bg-cyan-800 text-white text-sm px-4 py-2.5 rounded-xl font-medium transition flex items-center gap-2 shadow-sm">
+            <i class="fa-solid fa-droplet"></i> + Informe de ósmosis inversa
+        </button>
+        <button onclick="abrirPanelPrivado()" class="bg-slate-700 hover:bg-slate-800 text-white text-sm px-4 py-2.5 rounded-xl font-medium transition flex items-center gap-2 shadow-sm">
+            <i class="fa-solid fa-lock text-cyan-300"></i> Otros clientes
+        </button>
+        <button onclick="cerrarSesionPrivada()" class="border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] text-sm px-4 py-2.5 rounded-xl font-medium transition flex items-center gap-2">
+            <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
+        </button>
+    </section>
+
+    <!-- Contadores -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="rounded-lg border border-[var(--border)] border-l-4 border-l-[var(--danger)] bg-[var(--surface)] p-4 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs text-[var(--text-muted)] mb-1">Vencidos</p>
+          <p id="cnt-vencidos" class="mono text-2xl font-semibold skeleton-num"></p>
+        </div>
+        <div class="w-9 h-9 rounded-md flex items-center justify-center bg-[var(--danger-soft)] text-[var(--danger)]">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+      </div>
+
+      <div class="rounded-lg border border-[var(--border)] border-l-4 border-l-[var(--warning)] bg-[var(--surface)] p-4 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs text-[var(--text-muted)] mb-1">Para esta semana</p>
+          <p id="cnt-semana" class="mono text-2xl font-semibold skeleton-num"></p>
+        </div>
+        <div class="w-9 h-9 rounded-md flex items-center justify-center bg-[var(--warning-soft)] text-[var(--warning)]">
+          <i class="fa-solid fa-clock"></i>
+        </div>
+      </div>
+
+      <div class="rounded-lg border border-[var(--border)] border-l-4 border-l-[var(--info)] bg-[var(--surface)] p-4 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs text-[var(--text-muted)] mb-1">Próximos 30 días</p>
+          <p id="cnt-proximos" class="mono text-2xl font-semibold skeleton-num"></p>
+        </div>
+        <div class="w-9 h-9 rounded-md flex items-center justify-center bg-[var(--info-soft)] text-[var(--info)]">
+          <i class="fa-solid fa-calendar-days"></i>
+        </div>
+      </div>
+
+      <div class="rounded-lg border border-[var(--border)] border-l-4 border-l-[var(--success)] bg-[var(--surface)] p-4 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs text-[var(--text-muted)] mb-1">Realizados (mes)</p>
+          <p id="cnt-realizados" class="mono text-2xl font-semibold skeleton-num"></p>
+        </div>
+        <div class="w-9 h-9 rounded-md flex items-center justify-center bg-[var(--success-soft)] text-[var(--success)]">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mantenimientos pendientes -->
+    <section class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-base font-semibold flex items-center gap-2">
+          <i class="fa-solid fa-list-check text-[var(--teal)]"></i> Mantenimientos pendientes
+        </h2>
+        <button onclick="cargarDashboard(); cargarPendientes();" class="text-xs border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate"></i> Actualizar
+        </button>
+      </div>
+
+      <div id="lista-hoy" class="space-y-3">
+        <p class="text-sm text-[var(--text-muted)]">Cargando pendientes...</p>
+      </div>
+    </section>
+
+    <!-- Informes de ósmosis recientes -->
+    <section class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-base font-semibold flex items-center gap-2">
+          <i class="fa-solid fa-droplet text-[var(--info)]"></i> Informes de ósmosis recientes
+        </h2>
+        <button onclick="cargarOsmosisRecientes()" class="text-xs border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate"></i> Actualizar
+        </button>
+      </div>
+      <div id="lista-osmosis" class="space-y-2">
+        <p class="text-sm text-[var(--text-muted)]">Cargando...</p>
+      </div>
+    </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL: Checklist de mantenimiento -->
+  <div id="modal-checklist" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl bg-[var(--surface)] border border-[var(--border)]">
+      <div class="p-4 flex justify-between items-center sticky top-0 z-10 bg-[var(--teal)] text-white">
+        <div>
+          <h3 id="modal-titulo" class="font-semibold text-base">Mantenimiento preventivo</h3>
+          <p id="modal-subtitulo" class="text-xs opacity-90 mono">Fresenius 4008S · Centro X</p>
+        </div>
+        <button onclick="cerrarModal()" aria-label="Cerrar" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/20 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <div>
+          <h4 class="font-medium text-sm mb-3 text-[var(--text-muted)]">Checklist técnico</h4>
+          <div id="checklist-items" class="space-y-3"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Observaciones generales</label>
+          <textarea id="obs-mantenimiento" rows="3" class="w-full rounded-md p-2.5 text-sm bg-[var(--surface-2)] border border-[var(--border)] focus:ring-2 focus:ring-[var(--teal)] outline-none" placeholder="Detalles técnicos observados..."></textarea>
+        </div>
+
+        <!-- Fotos -->
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">
+            <i class="fa-solid fa-camera"></i> Fotos del equipo (opcional, máx. 6)
+          </label>
+          <input type="file" id="fotos-mantenimiento" accept="image/*" multiple
+                 class="block w-full text-xs text-[var(--text-muted)] file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-[var(--teal)] file:text-white file:cursor-pointer">
+          <div id="fotos-preview" class="grid grid-cols-3 gap-2 mt-2"></div>
+        </div>
+
+        <div class="rounded-lg p-4 border border-[var(--warning)]/30 bg-[var(--warning-soft)]">
+          <h4 class="font-medium text-sm mb-2 flex items-center gap-1.5 text-[var(--warning)]">
+            <i class="fa-solid fa-triangle-exclamation"></i> Falla o reparación detectada (opcional)
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <input type="text" id="rep-problema" placeholder="Problema encontrado" class="text-xs rounded-md p-2.5 bg-[var(--surface)] border border-[var(--border)] outline-none focus:ring-2 focus:ring-[var(--teal)]">
+            <input type="text" id="rep-accion" placeholder="Acción realizada" class="text-xs rounded-md p-2.5 bg-[var(--surface)] border border-[var(--border)] outline-none focus:ring-2 focus:ring-[var(--teal)]">
+            <input type="text" id="rep-repuesto" placeholder="Repuesto utilizado" class="text-xs rounded-md p-2.5 bg-[var(--surface)] border border-[var(--border)] outline-none focus:ring-2 focus:ring-[var(--teal)]">
+            <select id="rep-estado" class="text-xs rounded-md p-2.5 bg-[var(--surface)] border border-[var(--border)] font-medium outline-none">
+              <option value="Operativo">🟢 Equipo operativo</option>
+              <option value="Fuera de servicio">🔴 Fuera de servicio</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2 border-t border-[var(--border)]">
+          <button onclick="cerrarModal()" class="px-4 py-2 text-sm font-medium rounded-md border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] transition">Cancelar</button>
+          <button id="btn-guardar-mant" onclick="guardarMantenimiento()" class="px-5 py-2 bg-[var(--teal)] hover:opacity-90 text-white text-sm font-medium rounded-md transition flex items-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar y generar informe
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTRAR CENTRO -->
+  <div id="modal-centro" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4 overflow-y-auto">
+      <div class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl max-w-md w-full shadow-xl overflow-hidden">
+          <div class="bg-slate-900 text-white p-4 flex justify-between items-center">
+              <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-hospital text-cyan-400"></i> Nueva Clínica o Sanatorio</h3>
+              <button onclick="cerrarModalCentro()" class="text-white hover:text-red-300 text-xl font-bold px-2">&times;</button>
+          </div>
+          <div class="p-6 space-y-4">
+              <div>
+                  <label class="block text-xs font-bold text-[var(--text-muted)] uppercase mb-1">Nombre del Centro / Clínica</label>
+                  <input type="text" id="cen-nombre" placeholder="Ej. NEFRO DEL ESTE" class="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-[var(--teal)]">
+              </div>
+              <div>
+                  <label class="block text-xs font-bold text-[var(--text-muted)] uppercase mb-1">Ciudad / Ubicación</label>
+                  <input type="text" id="cen-ubicacion" placeholder="Ej. Ciudad del Este" class="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-[var(--teal)]">
+              </div>
+              <div>
+                  <label class="block text-xs font-bold text-[var(--text-muted)] uppercase mb-1">Contacto / Responsable</label>
+                  <input type="text" id="cen-contacto" placeholder="Ej. Dr. Gómez" class="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-[var(--teal)]">
+              </div>
+              <div class="flex justify-end gap-2 pt-3 border-t border-[var(--border)]">
+                  <button onclick="cerrarModalCentro()" class="px-4 py-2 bg-[var(--surface-2)] text-[var(--text)] text-sm font-medium rounded-lg">Cancelar</button>
+                  <button onclick="guardarCentroWeb()" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-lg">Guardar Clínica</button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- MODAL: REGISTRAR MÁQUINA -->
+  <div id="modal-equipo" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4 overflow-y-auto">
+      <div class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl max-w-lg w-full shadow-xl overflow-hidden">
+          <div class="bg-[var(--info)] text-white p-4 flex justify-between items-center">
+              <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-laptop-medical text-cyan-200"></i> Registrar Nueva Máquina</h3>
+              <button onclick="cerrarModalEquipo()" class="text-white hover:text-red-300 text-xl font-bold px-2">&times;</button>
+          </div>
+          <div class="p-6 space-y-4">
+              <div>
+                  <label class="block text-xs font-bold text-[var(--text-muted)] uppercase mb-1">Seleccionar Clínica / Centro</label>
+                  <select id="eq-centro" class="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-[var(--info)]">
+                      <option value="Centro Central">Centro Central</option>
+                      <option value="Centro Norte">Centro Norte</option>
+                  </select>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                      <label class="block text-xs font-bold text-[var(--text-muted)] uppercase mb-1">Modelo / Equipo</label>
+                      <input type="text" id="eq-nombre" placeholder="Ej. Fresenius 4008S" class="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-lg p-2.5 text-sm outline-none">
+                  </div>
+                  <div>
+                      <label class="block text-xs font-bold text-[var(--text-muted)] uppercase mb-1">Nº de Serie</label>
+                      <input type="text" id="eq-serie" placeholder="Ej. SN-12345" class="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-lg p-2.5 text-sm outline-none">
+                  </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                      <label class="block text-xs font-bold text-[var(--text-muted)] uppercase mb-1">Tipo de Mantenimiento</label>
+                      <select id="eq-tipomant" class="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-lg p-2.5 text-sm outline-none">
+                          <option value="Mensual">Mensual</option>
+                          <option value="Trimestral">Trimestral</option>
+                          <option value="Semestral">Semestral</option>
+                      </select>
+                  </div>
+                  <div>
+                      <label class="block text-xs font-bold text-[var(--text-muted)] uppercase mb-1">Próxima Fecha de Revisión</label>
+                      <input type="date" id="eq-fecha" class="w-full bg-[var(--surface-2)] border border-[var(--border)] rounded-lg p-2 text-sm outline-none">
+                  </div>
+              </div>
+              <div class="flex justify-end gap-2 pt-3 border-t border-[var(--border)]">
+                  <button onclick="cerrarModalEquipo()" class="px-4 py-2 bg-[var(--surface-2)] text-[var(--text)] text-sm font-medium rounded-lg">Cancelar</button>
+                  <button onclick="guardarEquipoWeb()" class="px-5 py-2 bg-[var(--info)] hover:opacity-90 text-white text-sm font-medium rounded-lg">Guardar Máquina</button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- MODAL: INFORME DE REPARACIÓN -->
+  <div id="modal-reparacion" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl bg-[var(--surface)] border border-[var(--border)]">
+      <div class="p-4 flex justify-between items-center sticky top-0 z-10 bg-[var(--warning)] text-white">
+        <div>
+          <h3 class="font-semibold text-base">Informe de reparación</h3>
+          <p class="text-xs opacity-90">Registro de falla y trabajo realizado</p>
+        </div>
+        <button onclick="cerrarModalReparacion()" aria-label="Cerrar" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/20 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Equipo</label>
+          <select id="rp-equipo" class="w-full rounded-md p-2.5 text-sm bg-[var(--surface-2)] border border-[var(--border)] outline-none focus:ring-2 focus:ring-[var(--warning)]"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Falla reportada *</label>
+          <textarea id="rp-falla" rows="2" class="w-full rounded-md p-2.5 text-sm bg-[var(--surface-2)] border border-[var(--border)] outline-none focus:ring-2 focus:ring-[var(--warning)]" placeholder="Qué problema presentaba el equipo..."></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Diagnóstico</label>
+          <textarea id="rp-diagnostico" rows="2" class="w-full rounded-md p-2.5 text-sm bg-[var(--surface-2)] border border-[var(--border)] outline-none focus:ring-2 focus:ring-[var(--warning)]" placeholder="Causa encontrada..."></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Trabajo realizado *</label>
+          <textarea id="rp-trabajo" rows="3" class="w-full rounded-md p-2.5 text-sm bg-[var(--surface-2)] border border-[var(--border)] outline-none focus:ring-2 focus:ring-[var(--warning)]" placeholder="Qué se hizo para repararlo..."></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Repuestos utilizados</label>
+            <input type="text" id="rp-repuestos" placeholder="Ej. Sensor de temperatura" class="w-full rounded-md p-2.5 text-sm bg-[var(--surface-2)] border border-[var(--border)] outline-none focus:ring-2 focus:ring-[var(--warning)]">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Horas de trabajo</label>
+            <input type="number" id="rp-horas" min="0" step="0.5" placeholder="Ej. 2.5" class="w-full rounded-md p-2.5 text-sm bg-[var(--surface-2)] border border-[var(--border)] outline-none focus:ring-2 focus:ring-[var(--warning)]">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Estado final del equipo</label>
+            <select id="rp-estado" class="w-full rounded-md p-2.5 text-sm bg-[var(--surface-2)] border border-[var(--border)] outline-none">
+              <option value="Operativo">🟢 Operativo</option>
+              <option value="En observación">🟡 En observación</option>
+              <option value="Fuera de servicio">🔴 Fuera de servicio</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Recibido por (responsable del centro)</label>
+            <input type="text" id="rp-recibido" placeholder="Nombre y apellido" class="w-full rounded-md p-2.5 text-sm bg-[var(--surface-2)] border border-[var(--border)] outline-none focus:ring-2 focus:ring-[var(--warning)]">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-muted)] mb-1"><i class="fa-solid fa-camera"></i> Fotos ANTES de la reparación (máx. 4)</label>
+          <input type="file" id="rp-fotos-antes" accept="image/*" multiple class="block w-full text-xs text-[var(--text-muted)] file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-[var(--warning)] file:text-white file:cursor-pointer">
+          <div id="rp-prev-antes" class="grid grid-cols-4 gap-2 mt-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-muted)] mb-1"><i class="fa-solid fa-camera"></i> Fotos DESPUÉS de la reparación (máx. 4)</label>
+          <input type="file" id="rp-fotos-despues" accept="image/*" multiple class="block w-full text-xs text-[var(--text-muted)] file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-[var(--warning)] file:text-white file:cursor-pointer">
+          <div id="rp-prev-despues" class="grid grid-cols-4 gap-2 mt-2"></div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2 border-t border-[var(--border)]">
+          <button onclick="cerrarModalReparacion()" class="px-4 py-2 text-sm font-medium rounded-md border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] transition">Cancelar</button>
+          <button id="btn-guardar-rep" onclick="guardarReparacion()" class="px-5 py-2 bg-[var(--warning)] hover:opacity-90 text-white text-sm font-medium rounded-md transition flex items-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar y generar informe
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ÁREA PRIVADA (panel) -->
+  <div id="modal-privado" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl bg-[var(--surface)] border border-[var(--border)]">
+      <div class="p-4 flex justify-between items-center sticky top-0 z-10 bg-slate-900 text-white">
+        <h3 class="font-semibold text-base"><i class="fa-solid fa-lock text-cyan-400"></i> Área privada</h3>
+        <div class="flex items-center gap-2">
+          <button onclick="cerrarSesionPrivada()" class="text-xs border border-white/30 px-2.5 py-1 rounded-md hover:bg-white/10">Cerrar sesión</button>
+          <button onclick="cerrarPanelPrivado()" aria-label="Cerrar" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/20 transition"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div class="p-6 space-y-6">
+        <div class="flex flex-wrap gap-3">
+          <button onclick="abrirOsmosisPrivado()" class="bg-cyan-700 hover:bg-cyan-800 text-white text-sm px-4 py-2.5 rounded-xl font-medium flex items-center gap-2"><i class="fa-solid fa-droplet"></i> + Informe de ósmosis</button>
+          <button onclick="abrirModalServicio()" class="bg-amber-600 hover:bg-amber-700 text-white text-sm px-4 py-2.5 rounded-xl font-medium flex items-center gap-2"><i class="fa-solid fa-screwdriver-wrench"></i> + Informe de servicio</button>
+        </div>
+
+        <div>
+          <h4 class="font-medium text-sm mb-3 text-[var(--text-muted)]">Clientes / lugares</h4>
+          <div id="pv-clientes" class="space-y-2"></div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3">
